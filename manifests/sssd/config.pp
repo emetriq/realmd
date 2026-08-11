@@ -7,12 +7,21 @@ class realmd::sssd::config {
   if $realmd::manage_sssd_config {
     $_sssd_config = $::realmd::sssd_config
 
-    file { $::realmd::sssd_config_file:
-      content => template('realmd/sssd.conf.erb'),
-      owner   => 'root',
-      group   => 'root',
-      mode    => '0600',
-      notify  => Exec['force_config_cache_rebuild'],
+    if $facts['os']['name'] == 'Ubuntu' and versioncmp($facts['os']['release']['major'], '26') >= 0 {
+      file { $::realmd::sssd_config_file:
+        content => template('realmd/sssd.conf.erb'),
+        owner   => 'root',
+        group   => 'sssd',
+        mode    => '0640',
+        notify  => Exec['force_config_cache_rebuild'],
+    } else {
+      file { $::realmd::sssd_config_file:
+        content => template('realmd/sssd.conf.erb'),
+        owner   => 'root',
+        group   => 'root',
+        mode    => '0600',
+        notify  => Exec['force_config_cache_rebuild'],
+      }
     }
 
     exec { 'force_config_cache_rebuild':

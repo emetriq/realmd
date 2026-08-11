@@ -14,6 +14,7 @@ class realmd::sssd::config {
         group   => 'sssd',
         mode    => '0640',
         notify  => Exec['force_config_cache_rebuild'],
+      }
     } else {
       file { $::realmd::sssd_config_file:
         content => template('realmd/sssd.conf.erb'),
